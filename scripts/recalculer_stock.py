@@ -103,6 +103,54 @@ def _audit_type(client, *, item_type: str, movement_table: str,
             "ecarts": differences}
 
 
+def auditer_couverture_fifo(supabase) -> dict:
+    """Signale l'absence et les ecarts de lots ACTIF, sans les modifier.
+
+    Les mouvements = stock global peuvent etre coherents alors que le
+    disponible FIFO est inexploitable. La lecture reste purement consultative.
+    Les tables sont parcourues avec la meme limite et les memes garanties
+    de pagination que l'audit de mouvements.
+    """
+    lots = _fetch_pages(
+        supabase, "lots", "lot_id",
+        ("lot_id", "item_id", "type_item", "statut", "quantite_restante"),
+    )
+    actifs = defaultdict(Decimal)
+    for row in lots:
+        if row.get("statut") != "ACTIF":
+            continue
+        kind, item = row.get("type_item"), row.get("item_id")
+        if kind not in ("MP", "PF") or not isinstance(item, str) or not item:
+            raise StockAuditError("Lot ACTIF avec item/type invalide")
+        qty = _amount(row.get("quantite_restante"), f"lots/{item}")
+        actifs[(kind, item)] += qty
+
+    anomalies = []
+    for kind, table, item_col in (
+        ("MP", "stock_actuel", "mp_id"),
+        ("PF", "stock_actuel_pf", "sku_id"),
+    ):
+        stocks = _fetch_pages(
+            supabase, table, item_col, (item_col, "quantite_disponible")
+        )
+        for row in stocks:
+            item = row.get(item_col)
+            if not isinstance(item, str) or not item:
+                raise StockAuditError(f"{table}: identifiant invalide")
+            global_qty = _amount(
+                row.get("quantite_disponible"), f"{table}/{item}"
+            )
+            eligible_qty = actifs.get((kind, item), Decimal(0))
+            if abs(global_qty - eligible_qty) > TOLERANCE:
+                anomalies.append({
+                    "type": kind, "id": item,
+                    "stock_global": str(global_qty),
+                    "lots_actifs": str(eligible_qty),
+                    "ecart": str(global_qty - eligible_qty),
+                })
+    return {"lots_lus": len(lots), "anomalies": anomalies}
+
+
 def auditer_et_corriger_stock_mp(supabase) -> dict:
     """Nom historique conservé. Audit MP uniquement; ne corrige JAMAIS."""
     return _audit_type(supabase, item_type="MP", movement_table="mouvements",
@@ -126,14 +174,22 @@ def main() -> int:
         from supabase import create_client
         client = create_client(url, key)
         reports = [auditer_et_corriger_stock_mp(client), auditer_et_corriger_stock_pf(client)]
+        fifo = auditer_couverture_fifo(client)
         for report in reports:
             print(f"{report['type']}: {report['mouvements']} mouvements, "
                   f"{report['stocks']} stocks, {len(report['ecarts'])} écart(s)")
             for diff in report["ecarts"]:
                 print(f"  ÉCART {diff['id']}: mouvements={diff['mouvements_net']}, "
                       f"stock={diff['stock_actuel']}, différence={diff['ecart']}")
-        print("AUCUNE CORRECTION EXÉCUTÉE. Vérifier aussi les lots FIFO et les stocks d'ouverture.")
-        return 1 if any(r["ecarts"] for r in reports) else 0
+        print(f"FIFO: {fifo['lots_lus']} lots contrôlés, "
+              f"{len(fifo['anomalies'])} référence(s) incohérente(s)")
+        for diff in fifo["anomalies"]:
+            print(f"  FIFO {diff['type']}/{diff['id']}: "
+                  f"stock={diff['stock_global']}, "
+                  f"lots_actifs={diff['lots_actifs']}, "
+                  f"écart={diff['ecart']}")
+        print("AUCUNE CORRECTION EXÉCUTÉE : une validation métier est requise pour les lots.")
+        return 1 if fifo["anomalies"] or any(r["ecarts"] for r in reports) else 0
     except Exception as exc:
         print(f"AUDIT INCOMPLET: {type(exc).__name__}: {exc}", file=sys.stderr)
         return 2
