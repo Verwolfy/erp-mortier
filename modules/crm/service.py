@@ -5,6 +5,7 @@ Conforme au schéma docs/schema_reference.md.
 Lecture Supabase, Écriture hybride (Supabase + Google Sheets).
 """
 import pandas as pd
+from decimal import Decimal, InvalidOperation
 from core.db_service import insert_hybrid
 from core.strict_reads import fetch_data_strict as fetch_data
 from core.utils import generate_unique_id, generate_technical_id, get_local_now
@@ -42,6 +43,16 @@ def create_opportunite(prospect_nom: str, contact: str, statut: str, commercial_
     """
     Crée une nouvelle opportunité dans le Pipeline.
     """
+    # Le formulaire Streamlit utilise un slider 0..100, mais ce service
+    # peut aussi etre appele directement (tests, scripts, integrations).
+    if isinstance(probabilite_pct, bool):
+        raise ValueError("Probabilite CRM invalide")
+    try:
+        percent = Decimal(str(probabilite_pct))
+    except (InvalidOperation, ValueError, TypeError) as exc:
+        raise ValueError("Probabilite CRM invalide") from exc
+    if not percent.is_finite() or not Decimal("0") <= percent <= Decimal("100"):
+        raise ValueError("La probabilite CRM doit etre entre 0 et 100")
     df_pipe = get_pipeline()
     exist_ids = df_pipe["opportunite_id"].tolist() if not df_pipe.empty else []
 
@@ -55,7 +66,7 @@ def create_opportunite(prospect_nom: str, contact: str, statut: str, commercial_
         "statut": statut,
         "commercial_id": commercial_id,
         "valeur_estimee": valeur_estimee,
-        "probabilite_pct": probabilite_pct,
+        "probabilite_pct": float(percent),
         "date_creation": date_jour,
         "date_derniere_action": date_jour
     }
