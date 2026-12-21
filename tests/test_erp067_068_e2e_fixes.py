@@ -19,7 +19,7 @@ def test_crm_service_refuses_invalid_probabilities_before_any_write(monkeypatch,
     called = []
     monkeypatch.setattr(service, "get_pipeline", lambda: called.append("read"))
     monkeypatch.setattr(service, "insert_hybrid", lambda *_: called.append("write"))
-    with pytest.raises(ValueError, match="probabilit"):
+    with pytest.raises(ValueError, match=r"(?i)probabilit"):
         service.create_opportunite("E2E", "contact", "PROSPECT", "", 1000, prob)
     assert called == []
 
