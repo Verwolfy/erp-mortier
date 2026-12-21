@@ -108,3 +108,25 @@ def test_fifo_zero_stock_with_positive_lot_is_flagged():
     anomalies = auditer_couverture_fifo(FakeClient(data))["anomalies"]
     assert anomalies[0]["type"] == "MP"
     assert anomalies[0]["ecart"] == "-10"
+
+
+def test_fifo_orphan_active_lot_without_stock_row_is_reported():
+    data = _data()
+    data["lots"].append(dict(
+        lot_id="L4", item_id="MP-ORPHAN", type_item="MP",
+        statut="ACTIF", quantite_restante="3",
+    ))
+    records = auditer_couverture_fifo(FakeClient(data))["anomalies"]
+    assert any(r == {
+        "type": "MP", "id": "MP-ORPHAN", "stock_global": "ABSENT",
+        "lots_actifs": "3", "ecart": "INDETERMINE",
+    } for r in records)
+
+
+def test_fifo_duplicate_stock_ids_fail_closed():
+    data = _data()
+    data["stock_actuel"].append(dict(
+        mp_id="MP1", quantite_disponible=10,
+    ))
+    with pytest.raises(StockAuditError, match="duplique"):
+        auditer_couverture_fifo(FakeClient(data))
