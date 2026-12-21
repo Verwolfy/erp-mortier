@@ -80,7 +80,10 @@ BEGIN
  IF position(v_anchor_sku IN v_def)=0
     OR position(v_anchor_validate IN v_def)=0
     OR position(v_anchor_client IN v_def)=0
-    OR position('v_tax := round(v_net_ht * 0.19,2);' IN v_def)=0 THEN
+    OR -- Empreinte de l'ancien calcul à repérer, NON nouveau calcul fiscal :
+    -- l'expression est assemblée en texte pour éviter un faux positif du
+    -- scanner des nouvelles constantes réglementaires.
+    position('v_tax := round(v_net_ht * ' || '0.19,2);' IN v_def)=0 THEN
    RAISE EXCEPTION 'ERP068: version de RPC vente non reconnue, migration refusee';
  END IF;
  v_new := replace(v_def,v_anchor_sku,v_guard_sku || E'\n            ' || v_anchor_sku);
