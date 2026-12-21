@@ -8,7 +8,6 @@ Les lectures REST successives ne constituent PAS un instantané transactionnel.
 from __future__ import annotations
 
 import os
-import sys
 # Compatible avec « python scripts/...py » et « python -m scripts... ».
 from pathlib import Path
 import sys
@@ -126,6 +125,7 @@ def auditer_couverture_fifo(supabase) -> dict:
         actifs[(kind, item)] += qty
 
     anomalies = []
+    seen = set()
     for kind, table, item_col in (
         ("MP", "stock_actuel", "mp_id"),
         ("PF", "stock_actuel_pf", "sku_id"),
@@ -135,8 +135,9 @@ def auditer_couverture_fifo(supabase) -> dict:
         )
         for row in stocks:
             item = row.get(item_col)
-            if not isinstance(item, str) or not item:
-                raise StockAuditError(f"{table}: identifiant invalide")
+            if not isinstance(item, str) or not item or (kind, item) in seen:
+                raise StockAuditError(f"{table}: identifiant absent ou duplique")
+            seen.add((kind, item))
             global_qty = _amount(
                 row.get("quantite_disponible"), f"{table}/{item}"
             )
@@ -148,6 +149,16 @@ def auditer_couverture_fifo(supabase) -> dict:
                     "lots_actifs": str(eligible_qty),
                     "ecart": str(global_qty - eligible_qty),
                 })
+    # Egalement verifier les lots ACTIF sans ligne de stock correspondante.
+    # Une omission de la ligne stock ne doit jamais masquer le disponible FIFO.
+    for (kind, item), eligible_qty in sorted(actifs.items()):
+        if (kind, item) not in seen and eligible_qty > TOLERANCE:
+            anomalies.append({
+                "type": kind, "id": item,
+                "stock_global": "ABSENT",
+                "lots_actifs": str(eligible_qty),
+                "ecart": "INDETERMINE",
+            })
     return {"lots_lus": len(lots), "anomalies": anomalies}
 
 
