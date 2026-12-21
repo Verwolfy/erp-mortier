@@ -1,3 +1,14 @@
+## 21 décembre 2026 — ERP-067/069 : garde-fous préparés et audit FIFO fusionnés
+
+- **GitHub main :** [PR #97](https://github.com/Verwolfy/erp-mortier/pull/97) fusionnée (SHA `ed4c8f495b1315ca557b11327c59f8b6b8103d23`). Tests PR : [audit #50772246465](https://github.com/Verwolfy/erp-mortier/actions/runs/50772246465) et [facturation #50772246403](https://github.com/Verwolfy/erp-mortier/actions/runs/50772246403) : **PASS, 3624 tests chacun, 12 warnings**. Suites main à contrôler séparément.
+- **Appliqué au code :** validation CRM des probabilités 0–100 même sans UI ; audit en lecture seule des lots ACTIF vs stocks MP/PF, identification des anomalies FIFO, lots orphelins et doublons ; nouveaux tests de régression. Ne corrige jamais le stock automatiquement.
+- **SQL uniquement préparé, NON INSTALLÉ :** `sql/ERP_067_CRM_RH_GARDEFOUS_20261216.sql` (CRM probabilité/FK client et dates RH), `sql/ERP_068_PREPARATION_BLOCAGE_TVA_NON_QUALIFIE_20261216.sql` (barrière DRAFT/VALIDATE TVA qualifiée) ; le correctif Finance ERP-061 préexistant est toujours non installé. Ces trois correctifs ont réussi des tests réels sur Supabase principal dans `BEGIN … ROLLBACK`, **aucun changement permanent**.
+- **Blocages critiques :** 0 SKU qualifié TVA ; le déploiement ERP-068 arrêterait la facturation non qualifiée et exige une approbation fiscale. Finance fournisseur conserve l'erreur `42703 v_invoice.montant_paye` jusqu'à installation sous revue de permissions/approbation financière.
+- **Opérations exclues :** aucune réactivation des workflows d'emails et d'audit (désactivés manuellement depuis octobre), aucune mutation de stocks/lots historiques, sauvegarde R2/B2 **toujours en pause**, aucune facture officielle.
+- **Détails et reprise :** `docs/ERP_067_069_CORRECTIFS_E2E_20261221.md`. Prochaine étape : qualification fiscale et validation financière explicites, revue d'impact DDL et tests en environnement isolé, puis recette Streamlit.
+
+---
+
 ## 26 novembre 2026 — ERP-066 : débordement texte de désignation PDF corrigé
 
 - **Cause reproduite** : sur `FAC-2026-000001`, « 25kg » s'imprimait en dessous du cadre de la colonne « Désignation » ; le `multi_cell` FPDF ajoutait une troisième ligne non comptée dans la hauteur de cellule car `c_margin` était omis.
