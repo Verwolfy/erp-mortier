@@ -42,7 +42,13 @@ def _checkout_head() -> str | None:
 
 # Fichiers qui portent l'entrée authentifiée, le diagnostic et le flux Ventes.
 # Ne pas lire de fichier de configuration ou de secret en cherchant la version.
-_CRITICAL_SOURCES = ("app.py", "core/release_provenance.py", "modules/ventes/views.py")
+_CRITICAL_SOURCES = (
+    "app.py", "core/release_provenance.py", "modules/ventes/views.py",
+    "modules/documents/erp_print.py", "modules/documents/party_identity.py",
+    "modules/documents/legal_identity.py", "modules/documents/branding_images.py",
+    "modules/documents/row_actions.py", "modules/documents/views.py",
+    "modules/documents/runtime_provenance.py",
+)
 
 
 def _critical_sources_match_checkout() -> bool | None:
