@@ -287,7 +287,8 @@ def show_documents_page():
                     )
             except (OperationPrintError, PermissionError, ValueError, RuntimeError,
                     ImportError, TypeError, KeyError) as exc:
-                st.error("Export indisponible : référence, droits ou dossier incomplet.")
+                from modules.documents.error_messages import show_document_error
+                show_document_error(st, exc, action="export")
             else:
                 st.caption(f"ERP-072 : moteur vérifié. Source ERP : {snapshot['source']} / {snapshot['id']}. "
                            "Copie de consultation non émise et non signée.")
