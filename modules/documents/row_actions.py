@@ -99,13 +99,14 @@ def _show_selected(kind: str, user_id: str, scope: str,
                     f"Copie_{identifier}" if internal else fresh_copy_title(identifier), "pdf"),
                 key=_key(scope, user_id, "download"),
             )
-    except DocumentRuntimeError:
-        st.error("ERP-072 : moteur documentaire non vérifiable. Aucun export. "
-                 "Redémarrage serveur et diagnostic requis.")
+    except DocumentRuntimeError as exc:
+        from modules.documents.error_messages import show_document_error
+        show_document_error(st, exc, action=action)
     except (OperationPrintError, InternalPrintError, PermissionError, ValueError,
             RuntimeError, TypeError, KeyError, ImportError) as exc:
         _LOG.warning("Copie %s indisponible (%s)", identifier, type(exc).__name__)
-        st.error("Document ou lignes non vérifiables : aucune copie partielle.")
+        from modules.documents.error_messages import show_document_error
+        show_document_error(st, exc, action=action)
     if st.button("Fermer la consultation", key=_key(scope, user_id, "close")):
         st.session_state.pop(key, None)
         st.rerun()

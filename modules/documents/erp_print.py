@@ -35,6 +35,17 @@ class OperationPrintError(ValueError):
     """Dossier documentaire non vérifiable."""
 
 
+class IncompletePartyError(OperationPrintError):
+    """Identité incomplète constatée après lecture autorisée du tiers."""
+
+    def __init__(self, role, code, missing, kind):
+        self.role = role
+        self.code = code
+        self.missing = tuple(missing)
+        super().__init__(f"{kind} : informations légales obligatoires absentes : "
+                         + ", ".join(self.missing))
+
+
 def _amount(value: object, *, allow_null: bool = True) -> str:
     if value is None and allow_null:
         return ""
@@ -270,13 +281,14 @@ def load_operation_snapshot(kind: str, identifier: str, *, reader=None) -> dict:
         totals = [("Total HT", format(total, "f"))]
     from modules.documents.party_identity import normalize_party
     from modules.documents.legal_identity import (
-        DOCUMENTS_REQUIRE_PARTY, require_legal_fields,
+        DOCUMENTS_REQUIRE_PARTY, missing_legal_fields,
     )
     if kind in DOCUMENTS_REQUIRE_PARTY:
-        try:
-            require_legal_fields(party_record, kind=kind)
-        except ValueError as exc:
-            raise OperationPrintError(str(exc)) from exc
+        missing = missing_legal_fields(party_record)
+        if missing:
+            code_key = "fournisseur_id" if party_role == "FOURNISSEUR" else "client_id"
+            raise IncompletePartyError(party_role, (party_record or {}).get(code_key),
+                                       missing, kind)
     return {
         "kind": kind, "id": identifier, "date": _day(doc_date),
         "partner": partner, "meta": meta, "totals": totals, "lines": lines,
