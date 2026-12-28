@@ -33,6 +33,7 @@ def _quote_data():
         }],
         ("clients", "client_id", "CLI-1"): [{
             "client_id": "CLI-1", "nom": "Client enregistré",
+            "adresse": "Bouira", "rc": "RC-X", "ai": "AI-X", "nif": "NIF-X", "nis": "NIS-X",
         }],
         ("sku_conditionnement", "sku_id", "SKU-1"): [{
             "sku_id": "SKU-1", "pf_id": "PF-1", "format": "Sac 25 kg",
