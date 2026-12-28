@@ -74,12 +74,12 @@ def apply_party(doc: dict, party: dict) -> dict:
     out = deepcopy(doc)
     out["tiers_nom"] = party["nom"]
     out["tiers_adresse"] = party.get("adresse") or ""
+    out["tiers_code"] = str(party.get("id") or "")
     # Les champs légaux sont copiés, jamais déduits d'autres identifiants.
     # AI peut être complété manuellement si absent du référentiel historique.
     for field in (
         "wilaya", "pays", "rc", "nif", "nis", "ai",
-        "nom_contact", "poste_contact", "telephone_fixe",
-        "mobile_contact", "email_entreprise", "email_contact", "site_web",
+        "telephone_fixe", "email_entreprise", "site_web",
     ):
         out["tiers_" + field] = str(party.get(field) or "")
     return out
