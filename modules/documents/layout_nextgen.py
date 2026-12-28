@@ -39,7 +39,7 @@ RH_COLUMNS = [
 ]
 
 FINANCIAL_KINDS = frozenset({
-    "Devis", "Bon de commande client", "Facture", "Avoir",
+    "Devis", "Facture proforma", "Bon de commande client", "Facture", "Avoir",
     "Bon de commande fournisseur", "Contrôle facture fournisseur",
     "Accusé interne d'encaissement", "Ordre de paiement",
 })
@@ -62,7 +62,7 @@ def columns_for(kind: str):
 
 
 def signature_labels(kind: str):
-    if kind == "Devis":
+    if kind in ("Devis", "Facture proforma"):
         return ("Établi par NEXTGEN", "Bon pour accord - Client")
     if kind in DELIVERY_KINDS:
         return ("Livreur / magasinier", "Réceptionnaire - Réserves")
