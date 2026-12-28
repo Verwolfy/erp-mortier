@@ -1,3 +1,12 @@
+## 28 décembre 2026 — ERP-073 : messages documentaires explicites (CI à vérifier)
+
+- ERP-072 fusionné par PR #99, SHA `83f604fd903a1f030cd974eb5d637a3de5e7967f`. Capture Streamlit : moteur chargé vérifié et export bloqué ; rendu positif avec tiers complet non homologué.
+- ERP-073 : erreur métier structurée pour tiers incomplet, causes et actions correctives contrôlées pour consultation, impression, PDF et centre de documents. Aucun texte SQL brut affiché ; aucune mutation Supabase ni modification des contrôles d'accès.
+- Vérification SQL en lecture seule : facture historique testée bloquée par AI client absent. Aucun identifiant légal inventé. Tests de régression ajoutés ; fusion conditionnée aux résultats CI.
+- Points d'arrêt précédents inchangés ; pas de TinyFish. Recette Streamlit après fusion nécessaire.
+
+---
+
 ## 28 décembre 2026 — ERP-072 : provenance documentaire (BRANCHE NON FUSIONNÉE)
 
 - Trois PDF internes de FAC-2026-000001 non conformes ERP-070/071 malgré SHA Streamlit communiqué identique au main fd3d8b1. Le diagnostic Git ne vérifiait pas les moteurs documentaires en mémoire. Cause exacte de l'ancien rendu non encore prouvée.
