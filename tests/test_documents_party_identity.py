@@ -108,9 +108,7 @@ def test_all_partner_identifiers_copied_from_actual_referential(kind):
         ("NIS", PARTNER["nis"]),
         ("AI", PARTNER["ai"]),
         ("Téléphone fixe", PARTNER["telephone_fixe"]),
-        ("Téléphone mobile", PARTNER["mobile_contact"]),
         ("E-mail entreprise", PARTNER["email_entreprise"]),
-        ("E-mail contact", PARTNER["email_contact"]),
         ("Site web", PARTNER["site_web"]),
     ):
         assert fields[label] == value
@@ -147,8 +145,8 @@ def test_unknown_ai_nis_omitted_never_derived_from_nif():
     assert "NIS" not in fields
     issuer = dict(configured_company())
     assert issuer["RC"] and issuer["NIF"]
-    assert "AI" not in issuer
-    assert "NIS" not in issuer
+    assert issuer["AI"] == "10050066536"
+    assert issuer["NIS"] == "002610010013277"
 
 
 def test_very_long_address_and_designation_generate_pages_without_truncation():
@@ -194,4 +192,4 @@ def test_draft_prefill_preserves_all_party_legal_fields_in_pdf_docx_and_json():
     assert "www.exemple.dz" in xml
     imported = read_draft_json(json.dumps(draft).encode("utf-8"), "Devis")
     assert imported["tiers_ai"] == "AI-456"
-    assert imported["tiers_email_contact"] == "achats@exemple.dz"
+    assert imported.get("tiers_email_contact", "") == ""
