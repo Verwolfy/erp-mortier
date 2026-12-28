@@ -2,8 +2,7 @@
 
 La société émettrice reprend exclusivement ses coordonnées configurées ; les
 fournisseurs/clients proviennent des référentiels déjà autorisés par RBAC.
-AI n'existe pas dans le schéma ERP actuel : toujours l'afficher comme manquant,
-jamais le déduire de RC, NIF ou NIS. Aucun numéro n'est inventé.
+AI provient du référentiel des tiers. Ne jamais le déduire d'un autre numéro.
 """
 from __future__ import annotations
 
@@ -24,12 +23,8 @@ PARTY_LABELS = (
     ("NIF", "nif", True),
     ("NIS", "nis", True),
     ("AI", "ai", True),
-    ("Contact", "nom_contact", False),
-    ("Fonction du contact", "poste_contact", False),
     ("Téléphone fixe", "telephone_fixe", False),
-    ("Téléphone mobile", "mobile_contact", False),
     ("E-mail entreprise", "email_entreprise", False),
-    ("E-mail contact", "email_contact", False),
     ("Site web", "site_web", False),
 )
 
@@ -54,11 +49,8 @@ def normalize_party(source: Mapping | None, *, issuer: bool = False) -> list[tup
 
 
 def configured_company() -> list[tuple[str, str]]:
-    from modules.documents.branding_images import COMPANY, ADDRESS, RC, NIF, EMAIL
-    return normalize_party({
-        "nom": COMPANY, "adresse": ADDRESS,
-        "rc": RC, "nif": NIF, "email_entreprise": EMAIL,
-    }, issuer=True)
+    from modules.documents.legal_identity import company_data
+    return normalize_party(company_data(), issuer=True)
 
 
 def pdf_safe(value: object) -> str:
