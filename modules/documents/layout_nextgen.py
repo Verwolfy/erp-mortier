@@ -186,7 +186,7 @@ def render_pdf(doc, logo_path, *, company, address, rc, nif, email,
     if kind in CLIENT_TYPES or kind in SUPPLIER_TYPES:
         issuer_fields = normalize_party({
             "nom": company, "adresse": address,
-            "rc": rc, "nif": nif, "email_entreprise": email,
+            **__import__("modules.documents.legal_identity", fromlist=["company_data"]).company_data(),
         }, issuer=True)
         party_data = {
             "nom": doc.get("tiers_nom", ""),
@@ -196,6 +196,11 @@ def render_pdf(doc, logo_path, *, company, address, rc, nif, email,
             field: doc.get("tiers_" + field, "")
             for _, field, _ in PARTY_LABELS if field not in ("nom", "adresse")
         })
+        from modules.documents.legal_identity import (
+            DOCUMENTS_REQUIRE_PARTY, require_legal_fields,
+        )
+        if kind in DOCUMENTS_REQUIRE_PARTY:
+            require_legal_fields(party_data, kind=kind)
         party_fields = normalize_party(party_data)
         title = "FOURNISSEUR" if kind in SUPPLIER_TYPES else "CLIENT"
         draw_party_panels(pdf, "NEXTGEN", issuer_fields,
