@@ -154,7 +154,7 @@ def test_legacy_document_trop_long_refuse():
     with pytest.raises(ValueError, match="une seule page"):
         generer_document_standard(
             "COMMANDE", "CA-TEST-01", "2026-11-26",
-            {"nom": "Fournisseur ERP"},
+            {"nom": "Fournisseur ERP", "adresse": "Bouira", "rc": "RC-X", "ai": "AI-X", "nif": "NIF-X", "nis": "NIS-X"},
             [{"nom": "Article industriel", "quantite": "1",
               "prix_unitaire": "10", "total_ht": "10"}
              for _ in range(80)],
