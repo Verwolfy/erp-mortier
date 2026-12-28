@@ -140,7 +140,7 @@ def test_legacy_document_pdf_une_page_qr_et_montant_en_lettres():
     from core.pdf_generator import generer_document_standard
     pdf = generer_document_standard(
         "FACTURE", "FAC-TEST-01", "2026-11-26",
-        {"nom": "Client ERP", "adresse": "Bouira, Algérie"},
+        {"nom": "Client ERP", "adresse": "Bouira, Algérie", "rc": "RC-X", "ai": "AI-X", "nif": "NIF-X", "nis": "NIS-X"},
         [{"nom": "Mortier colle 25 kg", "quantite": "1",
           "prix_unitaire": "1250", "remise": "0", "total_ht": "1250"}],
         {"total_ht": "1250", "total_tva": "237.5", "total_ttc": "1487.5"},
