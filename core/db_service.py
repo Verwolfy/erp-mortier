@@ -25,11 +25,11 @@ from core.utils import get_local_now
 # ==========================================
 SCHEMA_CONFIG = {
     # --- REFERENTIELS ---
-    "fournisseurs": {"module": "referentiels", "sheet": "Fournisseurs", "cols": ["fournisseur_id", "nom", "categorie", "type_entreprise", "adresse", "gps", "pays", "wilaya", "rc", "nif", "nis", "nom_contact", "poste_contact", "email_contact", "mobile_contact", "email_entreprise", "site_web", "telephone_fixe", "delai_appro_jours", "actif"]},
+    "fournisseurs": {"module": "referentiels", "sheet": "Fournisseurs", "cols": ["fournisseur_id", "nom", "categorie", "type_entreprise", "adresse", "gps", "pays", "wilaya", "rc", "ai", "nif", "nis", "nom_contact", "poste_contact", "email_contact", "mobile_contact", "email_entreprise", "site_web", "telephone_fixe", "delai_appro_jours", "actif"]},
     "matieres_premieres": {"module": "referentiels", "sheet": "MatieresPremieres", "cols": ["mp_id", "nom", "categorie_mp", "unite_stock", "origine_pays", "duree_peremption_jours", "fournisseurs_ids", "actif", "type_emballage", "poids_net", "cmp_actuel", "stock_mini", "stock_maxi", "hs_code", "taux_dedouanement", "lien_fiche_technique", "lien_fiche_securite"]},
     "produits": {"module": "referentiels", "sheet": "Produits", "cols": ["pf_id", "nom", "categorie_pf", "recette_id", "unite_production", "actif"]},
     "sku_conditionnement": {"module": "referentiels", "sheet": "SkuConditionnement", "cols": ["sku_id", "pf_id", "format", "emballage_mp_id", "poids_net", "unite_vente", "facteur_conversion", "prix_vente_defaut", "actif"]},
-    "clients": {"module": "referentiels", "sheet": "Clients", "cols": ["client_id", "nom", "categorie_client", "type_client", "adresse", "gps", "pays", "wilaya", "rc", "nif", "nis", "nom_contact", "poste_contact", "email_contact", "mobile_contact", "email_entreprise", "site_web", "telephone_fixe", "commercial_id", "actif"]},
+    "clients": {"module": "referentiels", "sheet": "Clients", "cols": ["client_id", "nom", "categorie_client", "type_client", "adresse", "gps", "pays", "wilaya", "rc", "ai", "nif", "nis", "nom_contact", "poste_contact", "email_contact", "mobile_contact", "email_entreprise", "site_web", "telephone_fixe", "commercial_id", "actif"]},
     "contrats": {"module": "referentiels", "sheet": "Contrats", "cols": ["contrat_id", "client_id", "date_debut", "date_fin", "grille_tarifaire_id", "renouvellement_auto", "conditions", "actif"]},
     "grilles_tarifaires": {"module": "referentiels", "sheet": "GrillesTarifaires", "cols": ["grille_id", "client_id_ou_categorie", "sku_id", "prix_negocie", "remise_pct", "date_debut", "date_fin"]},
     "parametres": {"module": "referentiels", "sheet": "Parametres", "cols": ["cle", "valeur"]},
@@ -132,7 +132,7 @@ _HYBRID_INSERT_TABLES = frozenset({
 _HYBRID_UPDATE_FIELDS = {
     "fournisseurs": frozenset({
         "nom", "categorie", "type_entreprise", "adresse", "gps", "pays",
-        "wilaya", "rc", "nif", "nis", "nom_contact", "poste_contact",
+        "wilaya", "rc", "ai", "nif", "nis", "nom_contact", "poste_contact",
         "email_contact", "mobile_contact", "email_entreprise", "site_web",
         "telephone_fixe", "delai_appro_jours", "actif",
     }),
@@ -145,7 +145,7 @@ _HYBRID_UPDATE_FIELDS = {
     "sku_conditionnement": frozenset({"format", "prix_vente_defaut", "actif"}),
     "clients": frozenset({
         "nom", "categorie_client", "type_client", "adresse", "gps", "pays",
-        "wilaya", "rc", "nif", "nis", "nom_contact", "poste_contact",
+        "wilaya", "rc", "ai", "nif", "nis", "nom_contact", "poste_contact",
         "email_contact", "mobile_contact", "email_entreprise", "site_web",
         "telephone_fixe", "commercial_id", "actif",
     }),
