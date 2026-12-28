@@ -16,7 +16,7 @@ from modules.documents.legal_identity import (
 )
 
 DOCUMENTS = {
-    "Ventes": ["Devis", "Bon de commande client", "Facture", "Avoir", "Bon de livraison"],
+    "Ventes": ["Devis", "Facture proforma", "Bon de commande client", "Facture", "Avoir", "Bon de livraison"],
     "Achats": ["Demande d'achat", "Bon de commande fournisseur", "Bon de réception", "Contrôle facture fournisseur"],
     "Stocks": ["Bon de consommation", "Bon de sortie", "Transfert de stock", "Inventaire"],
     "Production": ["Ordre de fabrication", "Rapport de fabrication", "Contrôle qualité"],
