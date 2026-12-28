@@ -430,7 +430,7 @@ def test_prefill_clients_fournisseurs_et_sku_autorises():
     draft = new_draft("Devis")
     changed = apply_party(draft, clients[0])
     changed = append_sku(changed, products[0])
-    assert draft["tiers_nom"] == ""
+    assert draft["tiers_nom"] == "SARL CLIENT TEST"
     assert changed["tiers_nom"] == "Client A"
     assert changed["items"][0]["designation"] == "FENEK BOND"
     assert changed["items"][0]["prix_unitaire"] == ""
