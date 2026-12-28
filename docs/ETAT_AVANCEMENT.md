@@ -1,3 +1,15 @@
+## 28 décembre 2026 — ERP-070/071 : identité NEXTGEN harmonisée et règles tiers installées
+
+- **Code fusionné :** [PR #98](https://github.com/Verwolfy/erp-mortier/pull/98), SHA `b9ad64dae3f07a3445c37e91644da46d6b477de2` ; [audits #52292272921](https://github.com/Verwolfy/erp-mortier/actions/runs/52292272921) et [facturation #52292272935](https://github.com/Verwolfy/erp-mortier/actions/runs/52292272935), **PASS 3640 tests chacun**.
+- **Société :** SARL NEXT GENRATION BUILDING SOLUTIONS, Adresse de Facturation : SIDI KHALED SECT 13GP 124 OUED EL BERDI, BOUIRA, RC : 10/00-0285651 B26, AI : 10050066536, NIF : 002610028565199, NIS : 002610010013277, e-mail contact@nextgen-buildingsolutions.com. Source de vérité Python et 7 clés `NEXTGEN_*` en BDD, pieds de page PDF/DOCX/Excel harmonisés.
+- **Base principale `wenydirqtmkywbxbxfal` :** ERP-070 appliqué (colonnes `clients.ai`, `fournisseurs.ai`, 7 paramètres) ; ERP-071 appliqué (2 triggers `BEFORE INSERT` : les six champs légaux requis sur les nouvelles fiches). Test SQL post-installation `BEGIN/ROLLBACK` : 2 rejets et 2 créations valides, **PASS**, triggers actifs = 2. Aucune donnée de test conservée.
+- **Pièces commerciales :** Code Client pour facture/devis/proforma/BL et Code Fournisseur pour BC ; export refusé si identité tiers incomplète. Contacts nom/fonction/mobile/email privés retirés du rendu des documents, non supprimés des référentiels. Historique non réécrit.
+- **À régulariser avant export d'anciens dossiers :** 0 valeur `AI` présente initialement sur 14 clients et 13 fournisseurs, plusieurs adresses/identifiants manquants. Ne jamais inventer des numéros.
+- **Recette Streamlit nécessaire :** SHA déployé, pieds PDF/DOCX/Excel, marges A4, nouvelle proforma, 7 mentions, codes tiers et QR. Réussite GitHub CI ≠ preuve de rendu sur Streamlit. Vérifier CI sur `main` après documentation.
+- **Dossier :** `docs/ERP_070_071_IDENTITE_NEXTGEN_20261228.md` ; sauvegarde externe R2/B2 toujours **EN PAUSE**, automations emails désactivées. TVA/finance P0 précédents indépendants et non installés.
+
+---
+
 ## 21 décembre 2026 — ERP-067/069 : garde-fous préparés et audit FIFO fusionnés
 
 - **GitHub main :** [PR #97](https://github.com/Verwolfy/erp-mortier/pull/97) fusionnée (SHA `ed4c8f495b1315ca557b11327c59f8b6b8103d23`). Tests PR : [audit #50772246465](https://github.com/Verwolfy/erp-mortier/actions/runs/50772246465) et [facturation #50772246403](https://github.com/Verwolfy/erp-mortier/actions/runs/50772246403) : **PASS, 3624 tests chacun, 12 warnings**. Suites main à contrôler séparément.
