@@ -15,7 +15,21 @@ from modules.documents.erp_print import (
 from modules.documents.internal_print import (
     INTERNAL_KINDS, InternalPrintError, render_internal_pdf,
 )
-from modules.documents.views import DOCUMENTS, export_pdf, new_draft
+from modules.documents.views import DOCUMENTS, export_pdf, new_draft as _new_draft
+
+
+def new_draft(kind):
+    """Fiche fictive complète pour tester les exports sous la nouvelle règle."""
+    from modules.documents.legal_identity import DOCUMENTS_REQUIRE_PARTY
+    draft = _new_draft(kind)
+    if kind in DOCUMENTS_REQUIRE_PARTY:
+        draft.update({
+            "tiers_nom": "SARL CLIENT TEST", "tiers_adresse": "Bouira",
+            "tiers_code": "CLI-TEST" if "fournisseur" not in kind.lower() else "FRN-TEST",
+            "tiers_rc": "RC-TEST", "tiers_ai": "AI-TEST",
+            "tiers_nif": "NIF-TEST", "tiers_nis": "NIS-TEST",
+        })
+    return draft
 
 
 def page_count(blob: bytes) -> int:
