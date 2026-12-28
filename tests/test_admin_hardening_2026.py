@@ -107,8 +107,8 @@ def test_update_not_confirmed_never_succeeds(service, response):
 
 
 @pytest.mark.parametrize("method,args", [
-    ("add_client", ({"nom": "Client"},)),
-    ("add_fournisseur", ({"nom": "Fournisseur"},)),
+    ("add_client", ({"nom": "Client", "adresse": "Bouira", "rc": "RC-X", "ai": "AI-X", "nif": "NIF-X", "nis": "NIS-X"},)),
+    ("add_fournisseur", ({"nom": "Fournisseur", "adresse": "Bouira", "rc": "RC-X", "ai": "AI-X", "nif": "NIF-X", "nis": "NIS-X"},)),
     ("add_produit", ({"nom": "Produit"},)),
     ("add_matiere_premiere", ({"nom": "Matière"},)),
     ("add_sku", ({"format": "SAC 25KG"},)),
