@@ -5,9 +5,9 @@ Aucune valeur de prix/taxe n'est décidée automatiquement.
 """
 from __future__ import annotations
 
-CLIENT_TYPES = frozenset({"Devis", "Bon de commande client", "Facture", "Avoir", "Bon de livraison"})
+CLIENT_TYPES = frozenset({"Devis", "Facture proforma", "Bon de commande client", "Facture", "Avoir", "Bon de livraison"})
 SUPPLIER_TYPES = frozenset({"Demande d'achat", "Bon de commande fournisseur", "Bon de réception", "Contrôle facture fournisseur"})
-PRODUCT_TYPES = frozenset({"Devis", "Bon de commande client", "Facture", "Avoir", "Bon de livraison"})
+PRODUCT_TYPES = frozenset({"Devis", "Facture proforma", "Bon de commande client", "Facture", "Avoir", "Bon de livraison"})
 MATERIAL_TYPES = frozenset({"Bon de consommation", "Bon de sortie", "Transfert de stock", "Inventaire", "Ordre de fabrication", "Rapport de fabrication", "Contrôle qualité"})
 
 
