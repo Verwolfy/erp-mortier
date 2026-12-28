@@ -165,6 +165,7 @@ def test_purchase_order_pdf_uses_recorded_unit_not_changed_catalogue():
         }],
         ("fournisseurs", "fournisseur_id", "FOU-1"): [{
             "fournisseur_id": "FOU-1", "nom": "Fournisseur test",
+            "adresse": "Bouira", "rc": "RC-X", "ai": "AI-X", "nif": "NIF-X", "nis": "NIS-X",
         }],
         ("lignes_achats", "commande_achat_id", "CMA-1"): [{
             "ligne_achat_id": "LAC-1", "commande_achat_id": "CMA-1",
