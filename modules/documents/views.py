@@ -10,11 +10,10 @@ from uuid import uuid4
 import streamlit as st
 from modules.help.contextual import show_context_help, topic_help, field_help
 
-COMPANY = "SARL NEXT GENRATION BUILDING SOLUTIONS"
-ADDRESS = "ERRICH Bt N°3, BLOC N°3, Et N°2, SECTION N° 7, ILOT N°48, BOUIRA"
-RC = "10/00-0285651 B26"
-NIF = "002610028565199"
-EMAIL = "contact@nextgen-buildingsolutions.com"
+from modules.documents.legal_identity import (
+    COMPANY, ADDRESS, RC, AI, NIF, NIS, EMAIL,
+    DOCUMENTS_REQUIRE_PARTY, require_legal_fields,
+)
 
 DOCUMENTS = {
     "Ventes": ["Devis", "Bon de commande client", "Facture", "Avoir", "Bon de livraison"],
@@ -36,8 +35,7 @@ def new_draft(kind: str) -> dict:
         "tiers_nom": "", "tiers_adresse": "", "objet": "",
         **{"tiers_" + key: "" for key in (
             "wilaya", "pays", "rc", "nif", "nis", "ai",
-            "nom_contact", "poste_contact", "telephone_fixe", "mobile_contact",
-            "email_entreprise", "email_contact", "site_web",
+            "email_entreprise", "telephone_fixe", "site_web",
         )},
         "items": [], "total_ht": "", "total_taxes": "", "total_ttc": "",
         "observations": "", "trace_id": "NG-" + uuid4().hex.upper(),
@@ -52,6 +50,12 @@ def validate_draft(doc: dict) -> None:
         raise ValueError("Identifiant de traçabilité invalide")
     if not isinstance(doc.get("items"), list) or len(doc["items"]) > 200:
         raise ValueError("Nombre de lignes incorrect")
+    if doc["type"] in DOCUMENTS_REQUIRE_PARTY:
+        party = {"nom": doc.get("tiers_nom", ""),
+                 "adresse": doc.get("tiers_adresse", "")}
+        party.update({key: doc.get("tiers_" + key, "")
+                      for key in ("rc", "ai", "nif", "nis")})
+        require_legal_fields(party, kind=doc["type"])
     for item in doc["items"]:
         if not isinstance(item, dict):
             raise ValueError("Ligne de document invalide")
