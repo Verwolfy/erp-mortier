@@ -16,12 +16,8 @@ GREEN = (4, 139, 91)
 WHITE = (255, 255, 255)
 GREY = (224, 229, 233)
 
-# Coordonnées officielles fournies par l'entreprise.
-COMPANY = "SARL NEXT GENRATION BUILDING SOLUTIONS"
-ADDRESS = "ERRICH Bt N°3, BLOC N°3, Et N°2, SECTION N° 7, ILOT N°48, BOUIRA"
-RC = "10/00-0285651 B26"
-NIF = "002610028565199"
-EMAIL = "contact@nextgen-buildingsolutions.com"
+# Source unique, également utilisée par les sorties non graphiques.
+from modules.documents.legal_identity import COMPANY, ADDRESS, RC, AI, NIF, NIS, EMAIL
 
 
 def _font(size: int, bold: bool = False):
@@ -107,27 +103,23 @@ def branded_images(logo_path: str | bytes | None = None) -> tuple[bytes, bytes]:
 
     footer = Image.new("RGB", (1500, 174), WHITE)
     fd = ImageDraw.Draw(footer)
-    fd.rectangle((45, 3, 658, 7), fill=NAVY)
-    fd.polygon([(665,3),(881,3),(873,7),(658,7)], fill=GREEN)
-    fd.rectangle((890, 3, 1455, 7), fill=NAVY)
-    fd.line((501, 32, 501, 153), fill=(168,180,192), width=2)
-    fd.line((892, 32, 892, 153), fill=(168,180,192), width=2)
-    fd.ellipse((62, 40, 95, 73), fill=NAVY)
-    fd.polygon([(69,62),(89,62),(79,87)], fill=NAVY)
-    fd.ellipse((74, 49, 84, 59), fill=WHITE)
-    fd.rectangle((535, 44, 565, 78), outline=NAVY, width=3)
-    fd.line((541, 54, 559, 54), fill=NAVY, width=2)
-    fd.line((541, 63, 559, 63), fill=NAVY, width=2)
-    fd.rectangle((930, 49, 973, 77), outline=NAVY, width=3)
-    fd.line((930, 49, 951, 65), fill=NAVY, width=2)
-    fd.line((951, 65, 973, 49), fill=NAVY, width=2)
-    title = _font(24, True)
-    body = _font(20)
-    fd.text((112, 36), "Adresse de Facturation :", fill=NAVY, font=title)
-    fd.text((112, 75), "ERRICH Bt N°3, BLOC N°3, Et N°2,", fill=NAVY, font=body)
-    fd.text((112, 105), "SECTION N° 7, ILOT N°48, BOUIRA", fill=NAVY, font=body)
-    fd.text((583, 46), "RC: " + RC, fill=NAVY, font=_font(21))
-    fd.text((583, 88), "NIF: " + NIF, fill=NAVY, font=_font(21))
-    fd.text((998, 44), "Email :", fill=NAVY, font=title)
-    fd.text((998, 83), EMAIL, fill=NAVY, font=_font(18))
+    fd.rectangle((45, 2, 1455, 6), fill=NAVY)
+    fd.rectangle((535, 2, 965, 6), fill=GREEN)
+    # Chaque document PDF et DOCX utilisant la charte a le MEME
+    # pied legal : aucun champ et aucune adresse historique ne survit.
+    lines = (
+        (COMPANY, 25, True),
+        ("Adresse de Facturation : " + ADDRESS, 21, False),
+        ("RC : " + RC + "   |   AI : " + AI +
+         "   |   NIF : " + NIF + "   |   NIS : " + NIS, 20, False),
+        ("E-mail entreprise : " + EMAIL, 20, False),
+    )
+    for y, (label, font_size, weight) in zip((17, 53, 92, 131), lines):
+        font = _font(font_size, weight)
+        bbox = fd.textbbox((0, 0), label, font=font)
+        text_width = bbox[2] - bbox[0]
+        if text_width > 1430:
+            raise ValueError("Mentions légales trop larges pour le pied A4")
+        fd.text(((1500 - text_width) / 2, y), label,
+                fill=NAVY, font=font)
     return _png(header), _png(footer)
