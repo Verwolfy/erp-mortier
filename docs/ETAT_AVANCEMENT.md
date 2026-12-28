@@ -1,3 +1,13 @@
+## 28 décembre 2026 — ERP-074 : édition AI clients/fournisseurs (CI à vérifier)
+
+- Capture Streamlit : colonne AI client non modifiable. Cause confirmée : champ absent de EDITABLE_FIELDS Clients, du SCHEMA_CONFIG et des deux listes _HYBRID_UPDATE_FIELDS de core/db_service.py.
+- Correctif : champ AI textuel autorisé aux trois niveaux, libellé et aide dans l'éditeur, zéros initiaux préservés. Droits serveur, identifiants protégés et sauvegarde une ligne inchangés.
+- Tests ciblés sur les deux types de tiers, autorisations, transmission exacte et synchronisation simulée. Aucune écriture réelle Supabase ni Sheets. En-têtes AI des feuilles historiques à vérifier avant de considérer leur sauvegarde complète ; le service signale déjà un échec de synchronisation sans masquer le succès Supabase.
+- ERP-073 fusionné PR #100, SHA 3ecff241093bc6816a6f2e202584f3a6688c8e03, CI PR 3657 tests chacun, CI main deux succès. Recette des messages sur Streamlit encore nécessaire.
+- Suite : CI ERP-074, revue diff, fusion si conforme, recette Streamlit avec un AI réel fourni par l'utilisateur. Aucun identifiant fiscal inventé, aucun changement de droits/RLS. Pas de TinyFish. Points d'arrêt précédents inchangés.
+
+---
+
 ## 28 décembre 2026 — ERP-073 : messages documentaires explicites (CI à vérifier)
 
 - ERP-072 fusionné par PR #99, SHA `83f604fd903a1f030cd974eb5d637a3de5e7967f`. Capture Streamlit : moteur chargé vérifié et export bloqué ; rendu positif avec tiers complet non homologué.

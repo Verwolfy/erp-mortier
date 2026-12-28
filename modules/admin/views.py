@@ -213,6 +213,12 @@ def render_editable_dataframe(sheet_name: str, id_col: str, can_write: bool, sel
         "actif": st.column_config.SelectboxColumn("actif", options=["OUI", "NON"])
     }
 
+    if sheet_name in {"Clients", "Fournisseurs"} and "ai" in df.columns:
+        df["ai"] = df["ai"].astype(str)
+        config["ai"] = st.column_config.TextColumn(
+            "AI — Article d'imposition", help="Identifiant fiscal : saisir le numéro exact, zéros initiaux compris.",
+        )
+
     if selectbox_cols:
         for col, opts in selectbox_cols.items():
             if col in df.columns:
