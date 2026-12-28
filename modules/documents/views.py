@@ -179,6 +179,11 @@ def export_docx(doc: dict, logo_path: str | bytes | None = None) -> bytes:
     from modules.documents.prefill import SUPPLIER_TYPES, CLIENT_TYPES
     kind = doc.get("type", "")
     if kind in SUPPLIER_TYPES or kind in CLIENT_TYPES:
+        if kind in DOCUMENTS_REQUIRE_PARTY:
+            line = document.add_paragraph()
+            label = "Code Fournisseur" if kind in SUPPLIER_TYPES else "Code Client"
+            line.add_run(label + " : ").bold = True
+            line.add_run(str(doc.get("tiers_code", "")))
         party = {"nom": doc.get("tiers_nom", ""), "adresse": doc.get("tiers_adresse", "")}
         party.update({key: doc.get("tiers_" + key, "") for _, key, _ in PARTY_LABELS
                       if key not in ("nom", "adresse")})
