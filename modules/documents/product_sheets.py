@@ -11,11 +11,10 @@ import json
 from pathlib import Path
 from uuid import uuid4
 
-COMPANY = "SARL NEXT GENRATION BUILDING SOLUTIONS"
-ADDRESS = "ERRICH Bt N°3, BLOC N°3, Et N°2, SECTION N° 7, ILOT N°48, BOUIRA"
-RC = "10/00-0285651 B26"
-NIF = "002610028565199"
-EMAIL = "contact@nextgen-buildingsolutions.com"
+from modules.documents.legal_identity import (
+    COMPANY, ADDRESS, RC, AI, NIF, NIS, EMAIL,
+    DOCUMENTS_REQUIRE_PARTY, require_legal_fields,
+)
 NAVY = (10, 49, 83)
 GREEN = (9, 148, 78)
 LIGHT = (237, 240, 243)
@@ -219,7 +218,14 @@ def export_product_sheet_pdf(sheet: dict, logo_path: str | None = None) -> bytes
             self.set_text_color(*NAVY)
             self.set_font("Helvetica", "", 7)
             self.multi_cell(190, 4, _latin(ADDRESS, 190), align="C")
-            self.cell(190, 4, _latin("RC : " + RC + "  |  NIF : " + NIF + "  |  " + EMAIL), align="C")
+            for text in (
+                COMPANY, "Adresse de Facturation : " + ADDRESS,
+                "RC : " + RC + " | AI : " + AI
+                + " | NIF : " + NIF + " | NIS : " + NIS,
+                "E-mail entreprise : " + EMAIL,
+            ):
+                self.set_x(10)
+                self.cell(190, 3.5, _latin(text), align="C", ln=True)
             self.set_y(-11)
             self.set_text_color(90, 90, 90)
             self.cell(190, 5, "Page " + str(self.page_no()) + "/{nb} - BROUILLON", align="C")
@@ -333,7 +339,12 @@ def export_product_sheet_docx(sheet: dict, logo_path: str | None = None) -> byte
     document.add_picture(_qr_image(sheet), width=Cm(2.6))
     document.add_paragraph("QR interne : " + sheet["trace_id"])
     footer = section.footer.paragraphs[0]
-    footer.text = ADDRESS + "\nRC : " + RC + " | NIF : " + NIF + " | " + EMAIL
+    footer.text = (
+        COMPANY + "\nAdresse de Facturation : " + ADDRESS
+        + "\nRC : " + RC + " | AI : " + AI
+        + " | NIF : " + NIF + " | NIS : " + NIS
+        + "\nE-mail entreprise : " + EMAIL
+    )
     footer.alignment = WD_ALIGN_PARAGRAPH.CENTER
     for run in footer.runs:
         run.font.size = Pt(7.5)
