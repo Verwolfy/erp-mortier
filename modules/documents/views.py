@@ -257,6 +257,10 @@ def show_documents_page():
         )
         if st.button("Préparer l'export de l'opération", key="ng_operation_print_load"):
             try:
+                from modules.documents.runtime_provenance import (
+                    require_document_runtime, fresh_copy_title,
+                )
+                require_document_runtime()
                 snapshot = load_operation_snapshot(operation_kind, operation_id.strip())
                 from core.export_formats import build_export, export_filename
                 if operation_format == "PDF":
@@ -285,11 +289,11 @@ def show_documents_page():
                     ImportError, TypeError, KeyError) as exc:
                 st.error("Export indisponible : référence, droits ou dossier incomplet.")
             else:
-                st.caption(f"Source ERP vérifiée : {snapshot['source']} / {snapshot['id']}. "
+                st.caption(f"ERP-072 : moteur vérifié. Source ERP : {snapshot['source']} / {snapshot['id']}. "
                            "Copie de consultation non émise et non signée.")
                 st.download_button(
                     f"Télécharger {operation_format} — copie interne", payload,
-                    file_name=export_filename(f"Copie_{snapshot['id']}", ext),
+                    file_name=export_filename(fresh_copy_title(snapshot["id"]), ext),
                     mime=mime, key="ng_operation_print_download",
                 )
     kind = st.selectbox("Type de document", DOCUMENTS[group], key="doc_kind", help=field_help("Type de document", module="documents"))
