@@ -1,3 +1,12 @@
+## 28 décembre 2026 — ERP-072 : provenance documentaire (BRANCHE NON FUSIONNÉE)
+
+- Trois PDF internes de FAC-2026-000001 non conformes ERP-070/071 malgré SHA Streamlit communiqué identique au main fd3d8b1. Le diagnostic Git ne vérifiait pas les moteurs documentaires en mémoire. Cause exacte de l'ancien rendu non encore prouvée.
+- Correctif isolé : garde du moteur chargé, contrôle de l'identité en mémoire, cache graphique vidé après validation, traçabilité ERP-072 et nom de copie unique, tests ciblés. CI et recette Streamlit non attestées.
+- Pas de mutation Supabase, pas de changement fiscal ou de permissions, pas de TinyFish ; points d'arrêt précédents maintenus. Voir `docs/ERP_072_PROVENANCE_DOCUMENTAIRE_20261228.md`.
+- **Suite :** vérifier CI complète et diff avant fusion, puis recette sur Streamlit. Les informations des 27 tiers incomplets restent à obtenir.
+
+---
+
 ## 28 décembre 2026 — ERP-070/071 : identité NEXTGEN harmonisée et règles tiers installées
 
 - **Code fusionné :** [PR #98](https://github.com/Verwolfy/erp-mortier/pull/98), SHA `b9ad64dae3f07a3445c37e91644da46d6b477de2` ; [audits #52292272921](https://github.com/Verwolfy/erp-mortier/actions/runs/52292272921) et [facturation #52292272935](https://github.com/Verwolfy/erp-mortier/actions/runs/52292272935), **PASS 3640 tests chacun**.
