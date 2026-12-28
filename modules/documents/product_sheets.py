@@ -211,13 +211,12 @@ def export_product_sheet_pdf(sheet: dict, logo_path: str | None = None) -> bytes
                 self.set_y(42)
 
         def footer(self):
-            self.set_y(-28)
+            self.set_y(-32)
             self.set_draw_color(*NAVY)
             self.line(10, self.get_y(), 200, self.get_y())
-            self.set_y(-25)
+            self.set_y(-29)
             self.set_text_color(*NAVY)
             self.set_font("Helvetica", "", 7)
-            self.multi_cell(190, 4, _latin(ADDRESS, 190), align="C")
             for text in (
                 COMPANY, "Adresse de Facturation : " + ADDRESS,
                 "RC : " + RC + " | AI : " + AI
@@ -225,8 +224,8 @@ def export_product_sheet_pdf(sheet: dict, logo_path: str | None = None) -> bytes
                 "E-mail entreprise : " + EMAIL,
             ):
                 self.set_x(10)
-                self.cell(190, 3.5, _latin(text), align="C", ln=True)
-            self.set_y(-11)
+                self.cell(190, 3.7, _latin(text), align="C", ln=True)
+            self.set_y(-8)
             self.set_text_color(90, 90, 90)
             self.cell(190, 5, "Page " + str(self.page_no()) + "/{nb} - BROUILLON", align="C")
 
