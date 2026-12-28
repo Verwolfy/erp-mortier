@@ -858,7 +858,7 @@ def show_admin_page():
             with st.expander("➕ Ajouter un client"):
                 st.markdown("**Informations de base**")
                 c1, c2, c3 = st.columns(3)
-                nom = c1.text_input("Nom de l'entreprise *", key="cli_nom", help=field_help("Nom de l'entreprise *", module="admin"))
+                nom = c1.text_input("Raison Sociale *", key="cli_nom", help=field_help("Nom de l'entreprise *", module="admin"))
                 cat = c2.selectbox("Catégorie", options=cat_client_opts, key="cli_cat", help=field_help("Catégorie", module="admin"))
                 type_c = c3.selectbox("Type", ["Entreprise", "Particulier"], key="cli_type", help=field_help("Type", module="admin"))
 
@@ -869,13 +869,14 @@ def show_admin_page():
                 parent_code = f"PAYS:{pays}" if pays else None
                 dict_wilaya = liste_to_dict(get_liste("WILAYA", parent_code=parent_code))
                 wilaya_aj = c5.selectbox("Wilaya / Région", options=list(dict_wilaya.keys()) if dict_wilaya else wilaya_opts, key="cli_wilaya", help=field_help("Wilaya / Région", module="admin"))
-                adresse = c6.text_input("Adresse", key="cli_adresse", help=field_help("Adresse", module="admin"))
+                adresse = c6.text_input("Adresse de Facturation *", key="cli_adresse", help=field_help("Adresse", module="admin"))
 
-                st.markdown("**Informations Légales & Contact**")
+                st.markdown("**Informations légales obligatoires & contacts facultatifs**")
                 c7, c8, c9 = st.columns(3)
                 rc = c7.text_input("Registre de Commerce (RC)", key="cli_rc", help=field_help("Registre de Commerce (RC)", module="admin"))
                 nif = c8.text_input("NIF", key="cli_nif", help=field_help("NIF", module="admin"))
-                nis = c9.text_input("NIS", key="cli_nis", help=field_help("NIS", module="admin"))
+                nis = c9.text_input("NIS *", key="cli_nis", help=field_help("NIS", module="admin"))
+                ai = st.text_input("AI *", key="cli_ai")
 
                 c10, c11, c12 = st.columns(3)
                 nom_contact = c10.text_input("Nom du contact", key="cli_nom_c", help=field_help("Nom du contact", module="admin"))
@@ -888,7 +889,7 @@ def show_admin_page():
                         _creation_confirmee(add_client, {
                             "nom": nom, "categorie_client": cat, "type_client": type_c,
                             "pays": pays, "wilaya": wilaya_aj, "adresse": adresse,
-                            "rc": rc, "nif": nif, "nis": nis,
+                            "rc": rc, "ai": ai, "nif": nif, "nis": nis,
                             "nom_contact": nom_contact, "poste_contact": poste_contact,
                             "mobile_contact": mobile_contact, "email_contact": email_contact
                         }, "Client")
@@ -920,7 +921,7 @@ def show_admin_page():
             with st.expander("➕ Ajouter un fournisseur"):
                 st.markdown("**Informations de base**")
                 c1, c2, c3 = st.columns(3)
-                nom = c1.text_input("Nom du fournisseur *", key="fou_nom", help=field_help("Nom du fournisseur *", module="admin"))
+                nom = c1.text_input("Raison Sociale *", key="fou_nom", help=field_help("Nom du fournisseur *", module="admin"))
                 categorie = c2.text_input("Catégorie d'achats", key="fou_cat", help=field_help("Catégorie d'achats", module="admin"))
                 type_ent = c3.selectbox("Type d'entreprise", ["Fabricant", "Distributeur", "Grossiste", "Autre"], key="fou_type", help=field_help("Type d'entreprise", module="admin"))
 
@@ -932,12 +933,14 @@ def show_admin_page():
                 dict_wilaya = liste_to_dict(get_liste("WILAYA", parent_code=parent_code))
                 wilaya_aj = c5.selectbox("Wilaya / Région", options=list(dict_wilaya.keys()) if dict_wilaya else wilaya_opts, key="fou_wilaya", help=field_help("Wilaya / Région", module="admin"))
                 delai = c6.number_input("Délai approvisionnement (jours)", min_value=0, step=1, key="fou_delai", help=field_help("Délai approvisionnement (jours)", module="admin"))
+                adresse = st.text_input("Adresse de Facturation *", key="fou_adresse")
 
-                st.markdown("**Informations Légales & Contact**")
+                st.markdown("**Informations légales obligatoires & contacts facultatifs**")
                 c7, c8, c9 = st.columns(3)
                 rc = c7.text_input("Registre de Commerce (RC)", key="fou_rc", help=field_help("Registre de Commerce (RC)", module="admin"))
                 nif = c8.text_input("NIF", key="fou_nif", help=field_help("NIF", module="admin"))
-                nis = c9.text_input("NIS", key="fou_nis", help=field_help("NIS", module="admin"))
+                nis = c9.text_input("NIS *", key="fou_nis", help=field_help("NIS", module="admin"))
+                ai = st.text_input("AI *", key="fou_ai")
 
                 c10, c11, c12 = st.columns(3)
                 nom_contact = c10.text_input("Nom du contact", key="fou_nom_c", help=field_help("Nom du contact", module="admin"))
@@ -949,8 +952,8 @@ def show_admin_page():
                     if nom:
                         _creation_confirmee(add_fournisseur, {
                             "nom": nom, "categorie": categorie, "type_entreprise": type_ent,
-                            "pays": pays, "wilaya": wilaya_aj, "delai_appro_jours": delai,
-                            "rc": rc, "nif": nif, "nis": nis,
+                            "pays": pays, "wilaya": wilaya_aj, "adresse": adresse, "delai_appro_jours": delai,
+                            "rc": rc, "ai": ai, "nif": nif, "nis": nis,
                             "nom_contact": nom_contact, "poste_contact": poste_contact,
                             "mobile_contact": mobile_contact, "email_contact": email_contact
                         }, "Fournisseur")
