@@ -44,7 +44,7 @@ EDITABLE_FIELDS = {
     "SkuConditionnement": frozenset({"format", "prix_vente_defaut", "actif"}),
     "Clients": frozenset({
         "nom", "categorie_client", "type_client", "adresse", "gps", "pays",
-        "wilaya", "rc", "nif", "nis", "nom_contact", "poste_contact",
+        "wilaya", "rc", "ai", "nif", "nis", "nom_contact", "poste_contact",
         "email_contact", "mobile_contact", "email_entreprise", "site_web",
         "telephone_fixe", "commercial_id", "actif",
     }),
