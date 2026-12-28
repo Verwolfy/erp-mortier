@@ -1,14 +1,16 @@
-## 28 décembre 2026 — ERP-074 : édition AI clients/fournisseurs (CI à vérifier)
+## 28 décembre 2026 — ERP-074 : édition AI clients/fournisseurs (FUSIONNÉ — CI main réussie)
 
 - Capture Streamlit : colonne AI client non modifiable. Cause confirmée : champ absent de EDITABLE_FIELDS Clients, du SCHEMA_CONFIG et des deux listes _HYBRID_UPDATE_FIELDS de core/db_service.py.
 - Correctif : champ AI textuel autorisé aux trois niveaux, libellé et aide dans l'éditeur, zéros initiaux préservés. Droits serveur, identifiants protégés et sauvegarde une ligne inchangés.
 - Tests ciblés sur les deux types de tiers, autorisations, transmission exacte et synchronisation simulée. Aucune écriture réelle Supabase ni Sheets. En-têtes AI des feuilles historiques à vérifier avant de considérer leur sauvegarde complète ; le service signale déjà un échec de synchronisation sans masquer le succès Supabase.
 - ERP-073 fusionné PR #100, SHA 3ecff241093bc6816a6f2e202584f3a6688c8e03, CI PR 3657 tests chacun, CI main deux succès. Recette des messages sur Streamlit encore nécessaire.
-- Suite : CI ERP-074, revue diff, fusion si conforme, recette Streamlit avec un AI réel fourni par l'utilisateur. Aucun identifiant fiscal inventé, aucun changement de droits/RLS. Pas de TinyFish. Points d'arrêt précédents inchangés.
+- PR #101 fusionnée sur main, SHA `4f9dffb8c74e229d6bfdc75d78f3929529de9c08`. CI PR : 3665 tests réussis par suite ; CI main : [facturation #52361458303](https://github.com/Verwolfy/erp-mortier/actions/runs/52361458303) et [audit #52361458311](https://github.com/Verwolfy/erp-mortier/actions/runs/52361458311), succès. Suite : recette Streamlit avec un AI réel fourni par l'utilisateur. Aucun identifiant fiscal inventé, aucun changement de droits/RLS. Pas de TinyFish. Points d'arrêt précédents inchangés.
+
+- Décision utilisateur du 28/12/2026 : appliquer les prochains correctifs directement sur main lorsque compatibles avec les contrôles et points d’arrêt ; conserver tests, traçabilité, retour arrière et approbations critiques. Ne pas utiliser TinyFish.
 
 ---
 
-## 28 décembre 2026 — ERP-073 : messages documentaires explicites (CI à vérifier)
+## 28 décembre 2026 — ERP-073 : messages documentaires explicites (FUSIONNÉ — CI main réussie)
 
 - ERP-072 fusionné par PR #99, SHA `83f604fd903a1f030cd974eb5d637a3de5e7967f`. Capture Streamlit : moteur chargé vérifié et export bloqué ; rendu positif avec tiers complet non homologué.
 - ERP-073 : erreur métier structurée pour tiers incomplet, causes et actions correctives contrôlées pour consultation, impression, PDF et centre de documents. Aucun texte SQL brut affiché ; aucune mutation Supabase ni modification des contrôles d'accès.
@@ -17,7 +19,7 @@
 
 ---
 
-## 28 décembre 2026 — ERP-072 : provenance documentaire (BRANCHE NON FUSIONNÉE)
+## 28 décembre 2026 — ERP-072 : provenance documentaire (FUSIONNÉ — recette négative Streamlit confirmée)
 
 - Trois PDF internes de FAC-2026-000001 non conformes ERP-070/071 malgré SHA Streamlit communiqué identique au main fd3d8b1. Le diagnostic Git ne vérifiait pas les moteurs documentaires en mémoire. Cause exacte de l'ancien rendu non encore prouvée.
 - Correctif isolé : garde du moteur chargé, contrôle de l'identité en mémoire, cache graphique vidé après validation, traçabilité ERP-072 et nom de copie unique, tests ciblés. CI et recette Streamlit non attestées.
