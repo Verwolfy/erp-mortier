@@ -51,11 +51,17 @@ def _show_selected(kind: str, user_id: str, scope: str,
         INTERNAL_KINDS, InternalPrintError, load_internal_snapshot,
         render_internal_pdf,
     )
+    from modules.documents.runtime_provenance import (
+        DocumentRuntimeError, require_document_runtime, fresh_copy_title,
+    )
     st.markdown(f"**{kind} : {identifier}**")
     st.warning("COPIE DE CONSULTATION — NON ÉMISE / NON SIGNÉE. "
                "Aucun acte juridique, fiscal ou de stock n'est déclenché.")
     try:
         internal = kind in INTERNAL_KINDS
+        if not internal:
+            require_document_runtime()
+            st.caption("ERP-072 : moteur documentaire chargé vérifié.")
         snapshot = (load_internal_snapshot(kind, identifier) if internal
                     else load_operation_snapshot(kind, identifier))
         if not internal and "NON ÉMIS" not in str(snapshot.get("warning", "")):
@@ -89,9 +95,13 @@ def _show_selected(kind: str, user_id: str, scope: str,
             st.download_button(
                 "Télécharger le PDF — copie non émise",
                 data=pdf, mime="application/pdf",
-                file_name=export_filename(f"Copie_{identifier}", "pdf"),
+                file_name=export_filename(
+                    f"Copie_{identifier}" if internal else fresh_copy_title(identifier), "pdf"),
                 key=_key(scope, user_id, "download"),
             )
+    except DocumentRuntimeError:
+        st.error("ERP-072 : moteur documentaire non vérifiable. Aucun export. "
+                 "Redémarrage serveur et diagnostic requis.")
     except (OperationPrintError, InternalPrintError, PermissionError, ValueError,
             RuntimeError, TypeError, KeyError, ImportError) as exc:
         _LOG.warning("Copie %s indisponible (%s)", identifier, type(exc).__name__)
