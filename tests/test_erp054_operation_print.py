@@ -18,11 +18,13 @@ def _catalog():
         ("sku_conditionnement", "sku_id", "SKU-1"): [
             {"sku_id": "SKU-1", "pf_id": "PF-1", "format": "Sac 5 kg", "unite_vente": "SAC"}],
         ("produits", "pf_id", "PF-1"): [{"pf_id": "PF-1", "nom": "Mortier test"}],
-        ("clients", "client_id", "CL-1"): [{"client_id": "CL-1", "nom": "Client de test"}],
+        ("clients", "client_id", "CL-1"): [{"client_id": "CL-1", "nom": "Client de test",
+             "adresse": "Bouira", "rc": "RC-X", "ai": "AI-X", "nif": "NIF-X", "nis": "NIS-X"}],
         ("matieres_premieres", "mp_id", "MP-1"): [
             {"mp_id": "MP-1", "nom": "Ciment test", "unite_stock": "KG"}],
         ("fournisseurs", "fournisseur_id", "FR-1"): [
-            {"fournisseur_id": "FR-1", "nom": "Fournisseur de test"}],
+            {"fournisseur_id": "FR-1", "nom": "Fournisseur de test",
+             "adresse": "Bouira", "rc": "RC-X", "ai": "AI-X", "nif": "NIF-X", "nis": "NIS-X"}],
     }
 
 

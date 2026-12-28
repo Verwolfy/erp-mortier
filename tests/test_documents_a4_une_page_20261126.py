@@ -15,7 +15,21 @@ from modules.documents.erp_print import (
 from modules.documents.internal_print import (
     INTERNAL_KINDS, InternalPrintError, render_internal_pdf,
 )
-from modules.documents.views import DOCUMENTS, export_pdf, new_draft
+from modules.documents.views import DOCUMENTS, export_pdf, new_draft as _new_draft
+
+
+def new_draft(kind):
+    """Fiche fictive complète pour tester les exports sous la nouvelle règle."""
+    from modules.documents.legal_identity import DOCUMENTS_REQUIRE_PARTY
+    draft = _new_draft(kind)
+    if kind in DOCUMENTS_REQUIRE_PARTY:
+        draft.update({
+            "tiers_nom": "SARL CLIENT TEST", "tiers_adresse": "Bouira",
+            "tiers_code": "CLI-TEST" if "fournisseur" not in kind.lower() else "FRN-TEST",
+            "tiers_rc": "RC-TEST", "tiers_ai": "AI-TEST",
+            "tiers_nif": "NIF-TEST", "tiers_nis": "NIS-TEST",
+        })
+    return draft
 
 
 def page_count(blob: bytes) -> int:
@@ -126,7 +140,7 @@ def test_legacy_document_pdf_une_page_qr_et_montant_en_lettres():
     from core.pdf_generator import generer_document_standard
     pdf = generer_document_standard(
         "FACTURE", "FAC-TEST-01", "2026-11-26",
-        {"nom": "Client ERP", "adresse": "Bouira, Algérie"},
+        {"nom": "Client ERP", "adresse": "Bouira, Algérie", "rc": "RC-X", "ai": "AI-X", "nif": "NIF-X", "nis": "NIS-X"},
         [{"nom": "Mortier colle 25 kg", "quantite": "1",
           "prix_unitaire": "1250", "remise": "0", "total_ht": "1250"}],
         {"total_ht": "1250", "total_tva": "237.5", "total_ttc": "1487.5"},
@@ -140,7 +154,7 @@ def test_legacy_document_trop_long_refuse():
     with pytest.raises(ValueError, match="une seule page"):
         generer_document_standard(
             "COMMANDE", "CA-TEST-01", "2026-11-26",
-            {"nom": "Fournisseur ERP"},
+            {"nom": "Fournisseur ERP", "adresse": "Bouira", "rc": "RC-X", "ai": "AI-X", "nif": "NIF-X", "nis": "NIS-X"},
             [{"nom": "Article industriel", "quantite": "1",
               "prix_unitaire": "10", "total_ht": "10"}
              for _ in range(80)],

@@ -53,7 +53,7 @@ def test_xlsx_has_corporate_palette_metadata_and_safe_cells():
     assert sheet.freeze_panes == "B6"
     assert sheet.auto_filter.ref.startswith("A5:")
     assert sheet["A7"].value == "000123"  # identifiant texte, zéros conservés
-    assert "NEXTGEN" in sheet.oddFooter.center.text
+    assert "SARL NEXT GENRATION BUILDING SOLUTIONS" in sheet.oddFooter.center.text
 
 
 def test_pdf_a4_repeats_key_across_panels():

@@ -126,7 +126,8 @@ def export_excel(
     ws.merge_cells(f"A2:{last}2") if len(columns) > 1 else None
     ws.merge_cells(f"A3:{last}3") if len(columns) > 1 else None
     ws["A1"] = "NEXTGEN | " + _text(title)[:170]
-    ws["A2"] = "SARL NEXT GENRATION BUILDING SOLUTIONS"
+    from modules.documents.legal_identity import COMPANY
+    ws["A2"] = COMPANY
     ws["A3"] = "COPIE INTERNE — " + _text(warning)[:320]
     ws["A4"] = "Édité le " + date.today().isoformat()
     for row_num, color, foreground, size in (
@@ -163,7 +164,14 @@ def export_excel(
     ws.page_setup.orientation = "landscape" if len(columns) > 6 else "portrait"
     ws.page_setup.fitToWidth = 1
     ws.page_setup.fitToHeight = 0
-    ws.oddFooter.center.text = "NEXTGEN | Consultation interne - non émise"
+    from modules.documents.legal_identity import company_data
+    legal = company_data()
+    ws.oddFooter.center.text = (
+        legal["nom"] + " | Adresse de Facturation : " + legal["adresse"]
+        + " | RC : " + legal["rc"] + " | AI : " + legal["ai"]
+        + " | NIF : " + legal["nif"] + " | NIS : " + legal["nis"]
+        + " | " + legal["email_entreprise"]
+    )
     ws.oddFooter.right.text = "Page &P / &N"
     wb.properties.creator = "NEXTGEN ERP"
     wb.properties.title = _text(title)[:255]

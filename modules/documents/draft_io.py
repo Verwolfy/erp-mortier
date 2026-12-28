@@ -64,10 +64,10 @@ def read_draft_json(payload: bytes, kind: str) -> dict:
         "date": document_date.isoformat(),
         "tiers_nom": "",
         "tiers_adresse": "",
+        "tiers_code": "",
         **{"tiers_" + field: "" for field in (
             "wilaya", "pays", "rc", "nif", "nis", "ai",
-            "nom_contact", "poste_contact", "telephone_fixe",
-            "mobile_contact", "email_entreprise", "email_contact", "site_web",
+            "telephone_fixe", "email_entreprise", "site_web",
         )},
         "objet": "",
         "items": clean_lines,
@@ -79,12 +79,11 @@ def read_draft_json(payload: bytes, kind: str) -> dict:
         "statut": "BROUILLON",
     }
     for field in (
-        "numero", "tiers_nom", "tiers_adresse", "objet", "observations",
+        "numero", "tiers_nom", "tiers_adresse", "tiers_code", "objet", "observations",
         "total_ht", "total_taxes", "total_ttc",
         *("tiers_" + field for field in (
             "wilaya", "pays", "rc", "nif", "nis", "ai",
-            "nom_contact", "poste_contact", "telephone_fixe",
-            "mobile_contact", "email_entreprise", "email_contact", "site_web",
+            "telephone_fixe", "email_entreprise", "site_web",
         )),
     ):
         value = decoded.get(field, "")

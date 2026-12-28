@@ -14,7 +14,8 @@ from tests.test_achats_views_security import ui
 
 def _configure_new_order(ui, *, unit="PCS", packaging="Carton", add=False):
     ui.mod.get_fournisseurs_actifs = MagicMock(return_value=pd.DataFrame([
-        {"fournisseur_id": "FOU-1", "nom": "Fournisseur test", "actif": "OUI"}
+        {"fournisseur_id": "FOU-1", "nom": "Fournisseur test", "actif": "OUI",
+         "adresse": "Bouira", "rc": "RC-X", "ai": "AI-X", "nif": "NIF-X", "nis": "NIS-X"}
     ]))
     ui.mod.get_mp_actives = MagicMock(return_value=pd.DataFrame([
         {"mp_id": "NG-EMB-BIDON-5L", "nom": "Bidon 5 litres",
@@ -164,6 +165,7 @@ def test_purchase_order_pdf_uses_recorded_unit_not_changed_catalogue():
         }],
         ("fournisseurs", "fournisseur_id", "FOU-1"): [{
             "fournisseur_id": "FOU-1", "nom": "Fournisseur test",
+            "adresse": "Bouira", "rc": "RC-X", "ai": "AI-X", "nif": "NIF-X", "nis": "NIS-X",
         }],
         ("lignes_achats", "commande_achat_id", "CMA-1"): [{
             "ligne_achat_id": "LAC-1", "commande_achat_id": "CMA-1",

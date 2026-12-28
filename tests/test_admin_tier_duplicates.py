@@ -9,6 +9,11 @@ from modules.admin.tier_dedup import DuplicateTierError, ensure_new_tier, ensure
 from modules.admin import service
 
 
+def _complete_tier(**fields):
+    return {"nom": "Tiers", "adresse": "Bouira", "rc": "RC-T", "ai": "AI-T",
+            "nif": "NIF-T", "nis": "NIS-T", **fields}
+
+
 @pytest.mark.parametrize("kind,pk", [("client", "client_id"),
                                        ("fournisseur", "fournisseur_id")])
 @pytest.mark.parametrize("field,new,old", [
@@ -56,11 +61,11 @@ def test_preflight_blocks_insert_on_any_duplicate(monkeypatch):
     monkeypatch.setattr(service, "fetch_data_paginated", reader)
     monkeypatch.setattr(service, "insert_hybrid", writer)
     with pytest.raises(DuplicateTierError):
-        service.add_client({"nom": "Sarl beta", "nif": "", "rc": ""})
+        service.add_client(_complete_tier(nom="Sarl beta"))
     with pytest.raises(DuplicateTierError):
-        service.add_client({"nom": "Société différente", "nif": "123456"})
+        service.add_client(_complete_tier(nom="Société différente", nif="123456"))
     with pytest.raises(DuplicateTierError):
-        service.add_client({"nom": "Société différente", "rc": "16005678"})
+        service.add_client(_complete_tier(nom="Société différente", rc="16005678"))
     writer.assert_not_called()
     assert reader.call_count == 3
     assert all(call.kwargs["page_size"] == 500 for call in reader.call_args_list)
@@ -76,7 +81,7 @@ def test_provider_preflight_runs_before_creating_identifier(monkeypatch):
     monkeypatch.setattr(service, "insert_hybrid", writer)
     monkeypatch.setattr(service, "generate_unique_id", identity)
     with pytest.raises(DuplicateTierError):
-        service.add_fournisseur({"nom": "Fournisseur Beta"})
+        service.add_fournisseur(_complete_tier(nom="Fournisseur Beta"))
     identity.assert_not_called()
     writer.assert_not_called()
 
@@ -90,7 +95,7 @@ def test_read_failure_blocks_write(monkeypatch, exception):
     writer = MagicMock()
     monkeypatch.setattr(service, "insert_hybrid", writer)
     with pytest.raises(type(exception)):
-        service.add_client({"nom": "Client nouveau"})
+        service.add_client(_complete_tier(nom="Client nouveau"))
     writer.assert_not_called()
 
 
@@ -103,9 +108,9 @@ def test_valid_creation_preserves_input_and_generates_unique_id(monkeypatch):
                         lambda prefix, ids: "CLI-0002")
     writer = MagicMock(return_value=[{"client_id": "CLI-0002"}])
     monkeypatch.setattr(service, "insert_hybrid", writer)
-    new = {"nom": "Client B", "nif": "99999"}
+    new = _complete_tier(nom="Client B", nif="99999")
     assert service.add_client(new) == "CLI-0002"
-    assert new == {"nom": "Client B", "nif": "99999"}
+    assert new == _complete_tier(nom="Client B", nif="99999")
     writer.assert_called_once()
     assert writer.call_args.args[0] == "clients"
     assert writer.call_args.args[1]["client_id"] == "CLI-0002"

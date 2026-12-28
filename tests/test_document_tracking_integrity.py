@@ -4,7 +4,21 @@ from copy import deepcopy
 import pytest
 
 from modules.documents.trace_integrity import canonical_draft, draft_sha256
-from modules.documents.views import new_draft
+from modules.documents.views import new_draft as _new_draft
+
+
+def new_draft(kind):
+    """Fiche fictive complète pour tester les exports sous la nouvelle règle."""
+    from modules.documents.legal_identity import DOCUMENTS_REQUIRE_PARTY
+    draft = _new_draft(kind)
+    if kind in DOCUMENTS_REQUIRE_PARTY:
+        draft.update({
+            "tiers_nom": "SARL CLIENT TEST", "tiers_adresse": "Bouira",
+            "tiers_code": "CLI-TEST" if "fournisseur" not in kind.lower() else "FRN-TEST",
+            "tiers_rc": "RC-TEST", "tiers_ai": "AI-TEST",
+            "tiers_nif": "NIF-TEST", "tiers_nis": "NIS-TEST",
+        })
+    return draft
 
 
 def test_empreinte_stable_quelque_soit_ordre_des_cles():

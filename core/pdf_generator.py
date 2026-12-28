@@ -10,6 +10,7 @@ import os
 from modules.documents.pdf_presentation import (
     amount_in_words, draw_qr, format_money, qr_payload, has_value,
 )
+from modules.documents.legal_identity import company_data, require_legal_fields
 from modules.documents.party_identity import (
     pdf_safe, wrap_pdf_text, wrap_table_cell_text, draw_table_cell_text,
 )
@@ -56,12 +57,12 @@ class ERPDocument(FPDF):
         self.set_xy(10, 35)
         self.set_font("helvetica", "B", 14)
         self.set_text_color(*self.couleur_theme)
-        self.cell(100, 6, self.params.get("entreprise_nom", "SARL NEXT GENRATION BUILDING SOLUTIONS"), ln=True)
+        self.cell(190, 6, pdf_safe(company_data()["nom"]), ln=True)
 
         self.set_font("helvetica", "", 10)
         self.set_text_color(0, 0, 0)
         if self.params.get("entreprise_slogan"): self.cell(100, 5, self.params.get("entreprise_slogan"), ln=True)
-        if self.params.get("entreprise_adresse"): self.cell(100, 5, self.params.get("entreprise_adresse"), ln=True)
+        # Coordonnées officielles dans le pied de page commun.
         if self.params.get("entreprise_tel"): self.cell(100, 5, f"Tél : {self.params.get('entreprise_tel')}", ln=True)
 
         # Titre Document (Haut Droite)
@@ -95,9 +96,11 @@ class ERPDocument(FPDF):
         if has_value(self.partner_info.get("adresse")):
             self.multi_cell(90, 5, pdf_safe(
                 "Adresse de Facturation : " + str(self.partner_info["adresse"])))
-        if self.partner_info.get("telephone"): self.cell(90, 5, f" Tél : {self.partner_info.get('telephone')}", ln=True)
-        if self.partner_info.get("nif"): self.cell(90, 5, f" NIF : {self.partner_info.get('nif')}", ln=True)
-        if self.partner_info.get("rc"): self.cell(90, 5, f" RC : {self.partner_info.get('rc')}", ln=True)
+        for label, field in (("RC", "rc"), ("AI", "ai"),
+                             ("NIF", "nif"), ("NIS", "nis")):
+            if has_value(self.partner_info.get(field)):
+                self.set_x(110)
+                self.cell(90, 5, pdf_safe(f"{label} : {self.partner_info[field]}"), ln=True)
 
         self.ln(15)
 
@@ -111,9 +114,17 @@ class ERPDocument(FPDF):
         self.line(10, self.get_y(), 200, self.get_y())
         self.ln(2)
 
-        # Mentions légales & bancaires
-        footer_text = self.params.get("doc_footer", "")
-        self.multi_cell(0, 4, footer_text, align="C")
+        # Coordonnées juridiquement déclarées ; jamais reprises des anciens
+        # paramètres personnalisables susceptibles de contenir une vieille adresse.
+        legal = company_data()
+        self.set_font("Helvetica", "", 7)
+        for line in (
+            legal["nom"], "Adresse de Facturation : " + legal["adresse"],
+            "RC : " + legal["rc"] + " | AI : " + legal["ai"]
+            + " | NIF : " + legal["nif"] + " | NIS : " + legal["nis"],
+            "E-mail entreprise : " + legal["email_entreprise"],
+        ):
+            self.multi_cell(190, 3.0, pdf_safe(line), align="C")
 
         # Numéro de page (automatique grâce à FPDF {nb})
         self.cell(0, 4, f"Page {self.page_no()}/{{nb}}", align="C")
@@ -125,6 +136,10 @@ class ERPDocument(FPDF):
 
 
 def generer_document_standard(doc_type: str, doc_id: str, date_doc: str, partner_info: dict, lignes: list, totaux: dict, params: dict, is_supplier=False):
+    if any(token in str(doc_type).upper() for token in
+           ("FACTURE", "PROFORMA", "DEVIS", "COMMANDE", "LIVRAISON")):
+        require_legal_fields(partner_info, kind=str(doc_type))
+
     """
     Génère un document unifié (Facture, Devis, Commande, etc.).
     """

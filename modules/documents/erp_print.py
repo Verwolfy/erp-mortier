@@ -113,7 +113,7 @@ def load_operation_snapshot(kind: str, identifier: str, *, reader=None) -> dict:
         partner = str(client.get("nom") or client_id)
         party_record, party_role = client, "CLIENT"
         meta = [
-            ("Client", partner),
+            ("Client", partner), ("Code Client", client_id),
             ("Statut du devis", str(header.get("statut") or "")),
             ("Commercial (référence)", str(header.get("commercial_id") or "")),
             ("Validité", str(header.get("validite") or "")),
@@ -129,7 +129,7 @@ def load_operation_snapshot(kind: str, identifier: str, *, reader=None) -> dict:
         client = _single(reader, "clients", "client_id", client_id)
         partner = str(client.get("nom") or client_id)
         party_record, party_role = client, "CLIENT"
-        meta = [("Client", partner), ("Commande", str(order.get("commande_vente_id") or "")),
+        meta = [("Client", partner), ("Code Client", client_id), ("Commande", str(order.get("commande_vente_id") or "")),
                 ("Statut", str(header.get("statut") or ""))]
         if kind == "Bon de livraison":
             meta.extend([("Transporteur", str(header.get("transporteur") or "")),
@@ -142,7 +142,7 @@ def load_operation_snapshot(kind: str, identifier: str, *, reader=None) -> dict:
         client = _single(reader, "clients", "client_id", client_id)
         partner = str(client.get("nom") or client_id)
         party_record, party_role = client, "CLIENT"
-        meta = [("Client", partner), ("Statut ERP", str(header.get("statut") or "")),
+        meta = [("Client", partner), ("Code Client", client_id), ("Statut ERP", str(header.get("statut") or "")),
                 ("Type ERP", str(header.get("type_facture") or "")),
                 ("Commande", str(header.get("commande_vente_id") or ""))]
         totals = [
@@ -186,7 +186,7 @@ def load_operation_snapshot(kind: str, identifier: str, *, reader=None) -> dict:
         supplier = _single(reader, "fournisseurs", "fournisseur_id", supplier_id)
         partner = str(supplier.get("nom") or supplier_id)
         party_record, party_role = supplier, "FOURNISSEUR"
-        meta = [("Fournisseur", partner),
+        meta = [("Fournisseur", partner), ("Code Fournisseur", supplier_id),
                 ("Commande", str(order.get("commande_achat_id") or "")),
                 ("Statut", str(header.get("statut") or ""))]
         if kind == "Bon de réception":
@@ -269,6 +269,14 @@ def load_operation_snapshot(kind: str, identifier: str, *, reader=None) -> dict:
         total = sum((Decimal(line["total_ht"]) for line in lines), Decimal("0"))
         totals = [("Total HT", format(total, "f"))]
     from modules.documents.party_identity import normalize_party
+    from modules.documents.legal_identity import (
+        DOCUMENTS_REQUIRE_PARTY, require_legal_fields,
+    )
+    if kind in DOCUMENTS_REQUIRE_PARTY:
+        try:
+            require_legal_fields(party_record, kind=kind)
+        except ValueError as exc:
+            raise OperationPrintError(str(exc)) from exc
     return {
         "kind": kind, "id": identifier, "date": _day(doc_date),
         "partner": partner, "meta": meta, "totals": totals, "lines": lines,

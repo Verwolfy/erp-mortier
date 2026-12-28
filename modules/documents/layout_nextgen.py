@@ -39,7 +39,7 @@ RH_COLUMNS = [
 ]
 
 FINANCIAL_KINDS = frozenset({
-    "Devis", "Bon de commande client", "Facture", "Avoir",
+    "Devis", "Facture proforma", "Bon de commande client", "Facture", "Avoir",
     "Bon de commande fournisseur", "Contrôle facture fournisseur",
     "Accusé interne d'encaissement", "Ordre de paiement",
 })
@@ -62,7 +62,7 @@ def columns_for(kind: str):
 
 
 def signature_labels(kind: str):
-    if kind == "Devis":
+    if kind in ("Devis", "Facture proforma"):
         return ("Établi par NEXTGEN", "Bon pour accord - Client")
     if kind in DELIVERY_KINDS:
         return ("Livreur / magasinier", "Réceptionnaire - Réserves")
@@ -155,8 +155,16 @@ def render_pdf(doc, logo_path, *, company, address, rc, nif, email,
     # Champs en deux colonnes : les longues références se replient sans
     # dépasser ni déclencher une deuxième page.
     from modules.documents.party_identity import wrap_pdf_text
+    from modules.documents.legal_identity import DOCUMENTS_REQUIRE_PARTY
+    from modules.documents.prefill import CLIENT_TYPES, SUPPLIER_TYPES
+    party_code = doc.get("tiers_code")
+    code_title = ("Code Fournisseur" if kind in SUPPLIER_TYPES
+                  else "Code Client" if kind in CLIENT_TYPES else "")
+    show_code = kind in DOCUMENTS_REQUIRE_PARTY and bool(code_title)
     for left, right in (
         (("N° document", doc.get("numero")), ("Date", doc.get("date"))),
+        ((code_title, party_code) if show_code else ("", ""),
+         ("", "")),
         (("Objet", doc.get("objet")), ("Devise", "DZD")),
     ):
         y = pdf.get_y()
@@ -184,10 +192,8 @@ def render_pdf(doc, logo_path, *, company, address, rc, nif, email,
     )
     from modules.documents.prefill import CLIENT_TYPES, SUPPLIER_TYPES
     if kind in CLIENT_TYPES or kind in SUPPLIER_TYPES:
-        issuer_fields = normalize_party({
-            "nom": company, "adresse": address,
-            "rc": rc, "nif": nif, "email_entreprise": email,
-        }, issuer=True)
+        from modules.documents.legal_identity import company_data
+        issuer_fields = normalize_party(company_data(), issuer=True)
         party_data = {
             "nom": doc.get("tiers_nom", ""),
             "adresse": doc.get("tiers_adresse", ""),
@@ -196,6 +202,13 @@ def render_pdf(doc, logo_path, *, company, address, rc, nif, email,
             field: doc.get("tiers_" + field, "")
             for _, field, _ in PARTY_LABELS if field not in ("nom", "adresse")
         })
+        from modules.documents.legal_identity import (
+            DOCUMENTS_REQUIRE_PARTY, require_legal_fields,
+        )
+        if kind in DOCUMENTS_REQUIRE_PARTY:
+            require_legal_fields(party_data, kind=kind)
+            if not isinstance(party_code, str) or not party_code.strip():
+                raise ValueError("Code Client/Fournisseur obligatoire pour ce document")
         party_fields = normalize_party(party_data)
         title = "FOURNISSEUR" if kind in SUPPLIER_TYPES else "CLIENT"
         draw_party_panels(pdf, "NEXTGEN", issuer_fields,

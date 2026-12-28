@@ -35,6 +35,7 @@ def _supplier_data():
         }],
         ("fournisseurs", "fournisseur_id", "FOU-1"): [{
             "fournisseur_id": "FOU-1", "nom": "Fournisseur test",
+            "adresse": "Bouira", "rc": "RC-X", "ai": "AI-X", "nif": "NIF-X", "nis": "NIS-X",
         }],
         ("lignes_factures_fournisseurs", "facture_fournisseur_id", "FF-1"): [{
             "ligne_ff_id": "FFL-1", "facture_fournisseur_id": "FF-1",

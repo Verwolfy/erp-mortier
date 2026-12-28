@@ -10,15 +10,29 @@ from modules.documents.pdf_presentation import (
     amount_in_words, format_money, format_quantity, has_value,
     qr_payload, vat_label,
 )
-from modules.documents.views import new_draft, tracking_payload, export_pdf, export_docx
+from modules.documents.views import new_draft as _new_draft, tracking_payload, export_pdf, export_docx
 from modules.documents.erp_print import render_operation_pdf
 from modules.documents.internal_print import render_internal_pdf
+
+
+def new_draft(kind):
+    """Fiche fictive complète pour tester les exports sous la nouvelle règle."""
+    from modules.documents.legal_identity import DOCUMENTS_REQUIRE_PARTY
+    draft = _new_draft(kind)
+    if kind in DOCUMENTS_REQUIRE_PARTY:
+        draft.update({
+            "tiers_nom": "SARL CLIENT TEST", "tiers_adresse": "Bouira",
+            "tiers_code": "CLI-TEST" if "fournisseur" not in kind.lower() else "FRN-TEST",
+            "tiers_rc": "RC-TEST", "tiers_ai": "AI-TEST",
+            "tiers_nif": "NIF-TEST", "tiers_nis": "NIS-TEST",
+        })
+    return draft
 
 
 def test_official_company_identity_remains_verbatim():
     company = dict(configured_company())
     assert company["Raison Sociale"] == "SARL NEXT GENRATION BUILDING SOLUTIONS"
-    assert "AI" not in company and "NIS" not in company
+    assert company["AI"] == "10050066536" and company["NIS"] == "002610010013277"
 
 
 def test_blank_fields_and_placeholders_are_not_rendered_as_values():
