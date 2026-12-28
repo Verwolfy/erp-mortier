@@ -32,7 +32,7 @@ def new_draft(kind: str) -> dict:
         raise ValueError("Type documentaire inconnu")
     return {
         "type": kind, "numero": "BROUILLON", "date": date.today().isoformat(),
-        "tiers_nom": "", "tiers_adresse": "", "objet": "",
+        "tiers_nom": "", "tiers_adresse": "", "tiers_code": "", "objet": "",
         **{"tiers_" + key: "" for key in (
             "wilaya", "pays", "rc", "nif", "nis", "ai",
             "email_entreprise", "telephone_fixe", "site_web",
@@ -51,6 +51,8 @@ def validate_draft(doc: dict) -> None:
     if not isinstance(doc.get("items"), list) or len(doc["items"]) > 200:
         raise ValueError("Nombre de lignes incorrect")
     if doc["type"] in DOCUMENTS_REQUIRE_PARTY:
+        if not isinstance(doc.get("tiers_code"), str) or not doc["tiers_code"].strip():
+            raise ValueError("Code Client/Fournisseur obligatoire")
         party = {"nom": doc.get("tiers_nom", ""),
                  "adresse": doc.get("tiers_adresse", "")}
         party.update({key: doc.get("tiers_" + key, "")
@@ -361,7 +363,7 @@ def show_documents_page():
                     if st.button("Reprendre les coordonnées du tiers",
                                  key="ng_apply_party", disabled=not choice, help=field_help("Reprendre les coordonnées du tiers", module="documents")):
                         st.session_state[doc_key] = apply_party(doc, by_id[choice])
-                        for k in ("doc_tiers", "doc_address"):
+                        for k in ("doc_tiers", "doc_address", "doc_tiers_code"):
                             st.session_state.pop(k, None)
                         for _, field, _ in __import__(
                             "modules.documents.party_identity",
@@ -430,6 +432,11 @@ def show_documents_page():
     doc["numero"] = st.text_input("Numéro / référence", value=doc["numero"], key="doc_number", help=field_help("Numéro / référence", module="documents"))
     doc["date"] = str(st.date_input("Date", value=date.fromisoformat(doc["date"]), key="doc_date", help=field_help("Date", module="documents")))
     doc["tiers_nom"] = st.text_input("Client / fournisseur / service", value=doc["tiers_nom"], key="doc_tiers", help=field_help("Client / fournisseur / service", module="documents"))
+    if kind in DOCUMENTS_REQUIRE_PARTY:
+        doc["tiers_code"] = st.text_input(
+            "Code Fournisseur *" if "fournisseur" in kind.lower()
+            else "Code Client *",
+            value=doc.get("tiers_code", ""), key="doc_tiers_code")
     doc["tiers_adresse"] = st.text_input("Adresse de Facturation", value=doc["tiers_adresse"], key="doc_address", help=field_help("Adresse", module="documents"))
     from modules.documents.party_identity import PARTY_LABELS
     from modules.documents.prefill import CLIENT_TYPES, SUPPLIER_TYPES
@@ -437,7 +444,7 @@ def show_documents_page():
         with st.expander("Coordonnées et identifiants légaux du tiers", expanded=False):
             st.caption(
                 "RC, NIF, NIS et AI : saisir uniquement les numéros communiqués "
-                "par le client ou fournisseur. Un champ absent restera non renseigné sur les PDF."
+                "par le client ou fournisseur. Ces six informations sont obligatoires avant export."
             )
             for label, field, _ in PARTY_LABELS:
                 if field in ("nom", "adresse"):
