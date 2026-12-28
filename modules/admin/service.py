@@ -30,7 +30,7 @@ READ_MAPPING = {
 EDITABLE_FIELDS = {
     "Fournisseurs": frozenset({
         "nom", "categorie", "type_entreprise", "adresse", "gps", "pays",
-        "wilaya", "rc", "nif", "nis", "nom_contact", "poste_contact",
+        "wilaya", "rc", "ai", "nif", "nis", "nom_contact", "poste_contact",
         "email_contact", "mobile_contact", "email_entreprise", "site_web",
         "telephone_fixe", "delai_appro_jours", "actif",
     }),
@@ -135,6 +135,8 @@ def _create_tier(table: str, kind: str, prefix: str, key: str, data: dict) -> st
     """
     if not isinstance(data, dict):
         raise ValueError("Fiche tierce invalide")
+    from modules.documents.legal_identity import require_legal_fields
+    require_legal_fields(data, kind="Client" if kind == "client" else "Fournisseur")
     # Contrairement au get_dataframe historique, cette lecture lève une
     # exception en cas d'échec ou de seuil : jamais 'liste vide' par défaut.
     records = fetch_data_paginated(
